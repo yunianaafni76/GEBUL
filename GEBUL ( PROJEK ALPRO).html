@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>STOP JUDI - Tebak Angka</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 flex items-center justify-center min-h-screen">
+
+<div class="bg-white p-8 rounded-3xl shadow-xl w-96 text-center">
+
+    <!-- INTRO -->
+    <div id="intro">
+        <h1 class="text-3xl font-bold text-red-600 mb-4">STOP JUDI</h1>
+        <button onclick="show('home')" 
+        class="mt-4 w-full bg-black text-white p-2 rounded">
+        Masuk
+        </button>
+    </div>
+
+    <!-- HOME (PILIH MODE) -->
+    <div id="home" class="hidden">
+        <h2 class="text-xl font-bold mb-4">Pilih Mode</h2>
+
+        <button onclick="show('gratisPage')" 
+        class="w-full bg-yellow-500 text-white p-2 rounded mb-3">
+        Main Gratis 🆓
+        </button>
+
+        <button onclick="show('taruhanPage')" 
+        class="w-full bg-green-600 text-white p-2 rounded">
+        Main Taruhan 💰
+        </button>
+    </div>
+
+    <!-- HALAMAN GRATIS -->
+    <div id="gratisPage" class="hidden">
+        <h2 class="text-lg font-bold mb-2">Mode Gratis</h2>
+
+        <input id="range" type="number" placeholder="Range (misal 10)"
+        class="w-full p-2 border rounded mt-2">
+
+        <input id="chanceInput" type="number" placeholder="Jumlah Tebakan"
+        class="w-full p-2 border rounded mt-2">
+
+        <button onclick="startFreeGame()" 
+        class="w-full bg-yellow-500 text-white p-2 rounded mt-3">
+        Mulai
+        </button>
+
+        <button onclick="show('home')" 
+        class="mt-2 w-full bg-gray-400 text-white p-2 rounded">
+        Kembali
+        </button>
+    </div>
+
+    <!-- HALAMAN TARUHAN -->
+    <div id="taruhanPage" class="hidden">
+        <h2 class="text-lg font-bold mb-2">Mode Taruhan</h2>
+
+        <p>Saldo: <span id="saldo">100</span></p>
+
+        <input id="topup" type="number" placeholder="Top Up"
+        class="w-full p-2 border rounded my-2">
+
+        <button onclick="topUp()" 
+        class="w-full bg-blue-500 text-white p-2 rounded mb-2">
+        Top Up
+        </button>
+
+        <input id="bet" type="number" placeholder="Taruhan"
+        class="w-full p-2 border rounded mb-2">
+
+        <button onclick="startGame()" 
+        class="w-full bg-green-600 text-white p-2 rounded">
+        Mulai
+        </button>
+
+        <button onclick="show('home')" 
+        class="mt-2 w-full bg-gray-400 text-white p-2 rounded">
+        Kembali
+        </button>
+    </div>
+
+    <!-- GAME -->
+    <div id="game" class="hidden">
+        <h2 class="text-lg font-bold mb-2">🎯 Tebak Angka</h2>
+
+        <p id="rangeText">Range: 1 - 5</p>
+        <p>Sisa Tebakan: <span id="chance">1</span></p>
+
+        <input id="guess" type="number" placeholder="Tebakan"
+        class="w-full p-2 border rounded my-2">
+
+        <button onclick="tebak()" 
+        class="w-full bg-indigo-600 text-white p-2 rounded">
+        Tebak
+        </button>
+
+        <p id="hasil" class="mt-2"></p>
+    </div>
+
+    <!-- RESULT -->
+    <div id="result" class="hidden">
+        <h2 id="status" class="text-xl font-bold"></h2>
+        <p id="info"></p>
+
+        <button onclick="show('home')" 
+        class="mt-3 w-full bg-black text-white p-2 rounded">
+        Kembali ke Menu
+        </button>
+    </div>
+
+</div>
+
+<script>
+let saldo = 100;
+let taruhan = 0;
+let target = 0;
+let gratis = false;
+
+let maxRange = 5;
+let chance = 1;
+
+// navigasi
+function show(page){
+    ["intro","home","gratisPage","taruhanPage","game","result"].forEach(id=>{
+        document.getElementById(id).classList.add("hidden");
+    });
+    document.getElementById(page).classList.remove("hidden");
+    updateSaldo();
+}
+
+// update saldo
+function updateSaldo(){
+    let el = document.getElementById("saldo");
+    if(el) el.innerText = saldo;
+}
+
+// top up
+function topUp(){
+    let t = parseInt(document.getElementById("topup").value);
+    if(isNaN(t) || t<=0){
+        alert("Top up tidak valid");
+        return;
+    }
+    saldo += t;
+    updateSaldo();
+}
+
+// START TARUHAN
+function startGame(){
+    taruhan = parseInt(document.getElementById("bet").value);
+
+    if(isNaN(taruhan) || taruhan<=0 || taruhan>saldo){
+        alert("Taruhan tidak valid");
+        return;
+    }
+
+    gratis = false;
+    maxRange = 5;
+    chance = 1;
+
+    target = Math.floor(Math.random()*maxRange)+1;
+
+    document.getElementById("rangeText").innerText = "Range: 1 - " + maxRange;
+    document.getElementById("chance").innerText = chance;
+    document.getElementById("hasil").innerHTML = "";
+
+    show("game");
+}
+
+// START GRATIS
+function startFreeGame(){
+    let r = parseInt(document.getElementById("range").value);
+    let c = parseInt(document.getElementById("chanceInput").value);
+
+    if(isNaN(r) || r < 2){
+        alert("Range minimal 2");
+        return;
+    }
+
+    if(isNaN(c) || c < 1){
+        alert("Jumlah tebakan minimal 1");
+        return;
+    }
+
+    gratis = true;
+    taruhan = 0;
+    maxRange = r;
+    chance = c;
+
+    target = Math.floor(Math.random()*maxRange)+1;
+
+    document.getElementById("rangeText").innerText = "Range: 1 - " + maxRange;
+    document.getElementById("chance").innerText = chance;
+    document.getElementById("hasil").innerHTML = "";
+
+    show("game");
+}
+
+// TEBAK
+function tebak(){
+    let x = parseInt(document.getElementById("guess").value);
+
+    if(isNaN(x) || x<1 || x>maxRange){
+        alert("Masukkan angka sesuai range");
+        return;
+    }
+
+    let text = "";
+
+    if(x > target) text = "📉 Terlalu tinggi!";
+    else if(x < target) text = "📈 Terlalu rendah!";
+    else text = "🎯 Tepat!";
+
+    // GRATIS
+    if(gratis){
+        chance--;
+        document.getElementById("chance").innerText = chance;
+
+        if(x === target){
+            document.getElementById("hasil").innerHTML = text;
+            end(true);
+            return;
+        }
+
+        if(chance <= 0){
+            end(false);
+            return;
+        }
+
+        document.getElementById("hasil").innerHTML = text;
+        return;
+    }
+
+    // TARUHAN (10%)
+    let peluang = Math.random();
+
+    if(peluang < 0.1){
+        saldo += taruhan * 2;
+        document.getElementById("hasil").innerHTML = text + "<br>🎉 MENANG!";
+        end(true);
+        return;
+    }
+
+    saldo -= taruhan;
+    document.getElementById("hasil").innerHTML = text;
+    end(false);
+}
+
+// END
+function end(win){
+    updateSaldo();
+
+    document.getElementById("status").innerText = win ? "🎉 MENANG!" : "💀 KALAH";
+
+    if(gratis){
+        document.getElementById("info").innerText = win
+            ? "Menang karena strategi 👍"
+            : "Kesempatan habis!";
+    }else{
+        document.getElementById("info").innerText = win
+            ? "Menang (peluang hanya 10%)"
+            : "Kalah. Ingat, judi punya peluang kecil dan berisiko merugikan. Lebih baik bermain tanpa taruhan 👍";
+    }
+
+    show("result");
+}
+
+updateSaldo();
+</script>
+
+</body>
+</html>
